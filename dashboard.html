@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Dashboard | Flexitasks</title>
+
+    <style>
+        body {
+            background: #0b7a1c;
+            min-height: 100vh;
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+        }
+
+        .dash-container {
+            padding: 10px;
+            padding-bottom: 130px;
+        }
+
+        .welcome-text {
+            color: white;
+            font-size: 28px;
+            font-weight: bold;
+            margin-bottom: 30px;
+        }
+
+        .earnings-card {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 20px;
+        }
+
+        .earnings-label {
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 16px;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .earnings-amount {
+            color: white;
+            font-size: 48px;
+            font-weight: bold;
+            margin-bottom: 20px;
+        }
+
+        .withdraw-btn {
+            background: rgba(255, 255, 255, 0.25);
+            color: white;
+            padding: 15px 40px;
+            border: none;
+            border-radius: 50px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .balance-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .balance-box {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 15px;
+            text-align: center;
+        }
+
+        .balance-label {
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 15px;
+            margin-bottom: 10px;
+        }
+
+        .balance-amount {
+            color: white;
+            font-size: 20px;
+            font-weight: bold;
+        }
+
+        .invite-card {
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 20px;
+            padding: 25px;
+            margin-top: 20px;
+        }
+
+        .invite-title {
+            color: white;
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 12px;
+        }
+
+        .invite-link-box {
+            background: rgba(255, 255, 255, 0.25);
+            padding: 10px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .invite-link {
+            color: white;
+            font-size: 14px;
+            white-space: nowrap;
+            overflow: auto; /* UPDATED (allows full link to show without cutting) */
+            flex: 1;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .invite-link a {
+            color: #00ffd6;
+            font-weight: 700;
+            text-decoration: none;
+        }
+
+        .invite-code {
+            color: rgba(255,255,255,0.85);
+            font-size: 12px;
+            opacity: 0.9;
+            white-space: nowrap;
+        }
+
+        .copy-btn {
+            background: rgba(255, 255, 255, 0.3);
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 18px;
+        }
+
+        .logout-btn {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 25px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(12px);
+            display: flex;
+            justify-content: space-around;
+            padding: 12px 0;
+            border-radius: 20px 20px 0 0;
+        }
+
+        .nav-item {
+            text-align: center;
+            color: white;
+            text-decoration: none;
+        }
+
+        .nav-text {
+            font-size: 11px;
+            display: block;
+            margin-top: 2px;
+        }
+
+        .active .nav-text {
+            font-weight: bold;
+            color: #00ffbf;
+        }
+
+        .nav-svg {
+            width: 35px;
+            height: 40px;
+        }
+
+        .transactions-card {
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 20px;
+            padding: 20px;
+            margin-top: 25px;
+        }
+
+        .transactions-title {
+            font-size: 18px;
+            font-weight: bold;
+            color: white;
+            margin-bottom: 15px;
+        }
+
+        .transaction-item {
+            background: rgba(255, 255, 255, 0.18);
+            padding: 12px 14px;
+            border-radius: 12px;
+            margin-bottom: 10px;
+            color: white;
+            font-size: 14px;
+            font-weight: 600;
+            display: flex;
+            justify-content: space-between;
+        }
+    </style>
+</head>
+<body>
+
+<div class="dash-container">
+    <button class="logout-btn" onclick="logout()">☰</button>
+
+    <div class="welcome-text">Welcome, <span id="userName"></span></div>
+
+    <div class="earnings-card">
+        <div class="earnings-label">💼 Total Earnings</div>
+        <div class="earnings-amount" id="totalEarnings">₦0.00</div>
+        <button class="withdraw-btn" onclick="location.href='withdraw.html'">Withdraw</button>
+    </div>
+
+    <div class="balance-grid">
+        <div class="balance-box">
+            <div class="balance-label">👥 Referral</div>
+            <div class="balance-amount" id="refBalance">₦0.00</div>
+        </div>
+
+        <div class="balance-box">
+            <div class="balance-label">⚡ Activity</div>
+            <div class="balance-amount" id="activityBalance">₦0.00</div>
+        </div>
+    </div>
+
+    <div class="invite-card">
+        <div class="invite-title">🔗 Invite & Earn ₦50</div>
+        <div class="invite-link-box">
+            <div class="invite-link" id="inviteLinkArea">
+                <a id="inviteAnchor" href="#" target="_blank" rel="noopener"></a> <!-- UPDATED -->
+            </div>
+            <button class="copy-btn" id="copyBtn" onclick="copyLink()">📋</button>
+        </div>
+    </div>
+
+    <div class="transactions-card">
+        <div class="transactions-title">Recent Transactions</div>
+        <div id="transactionsList"></div>
+    </div>
+</div>
+
+<div class="bottom-nav">
+    <a href="dashboard.html" class="nav-item active">
+        <svg class="nav-svg" viewBox="0 0 64 64" fill="none" stroke="#A7F3CE" stroke-width="3">
+            <path d="M32 12 L52 28 V52 H12 V28 Z"/>
+            <rect x="26" y="34" width="12" height="18" rx="2"/>
+        </svg>
+        <span class="nav-text">Dashboard</span>
+    </a>
+
+    <a href="tasks.html" class="nav-item">
+        <svg class="nav-svg" viewBox="0 0 64 64" fill="none" stroke="#A7F3CE" stroke-width="3">
+            <rect x="14" y="16" width="36" height="32" rx="4"/>
+            <circle cx="22" cy="26" r="3" fill="#A7F3CE"/>
+            <line x1="30" y1="26" x2="46" y2="26"/>
+            <circle cx="22" cy="38" r="3" fill="#A7F3CE"/>
+            <line x1="30" y1="38" x2="46" y2="38"/>
+        </svg>
+        <span class="nav-text">Tasks</span>
+    </a>
+
+    <a href="refer.html" class="nav-item">
+        <svg class="nav-svg" viewBox="0 0 64 64" fill="none" stroke="#A7F3CE" stroke-width="3">
+            <circle cx="24" cy="28" r="10"/>
+            <path d="M34 32 L50 26 L34 20 Z"/>
+        </svg>
+        <span class="nav-text">Refer</span>
+    </a>
+
+    <a href="withdraw.html" class="nav-item">
+        <svg class="nav-svg" viewBox="0 0 64 64" fill="none" stroke="#A7F3CE" stroke-width="3">
+            <rect x="10" y="22" width="44" height="24" rx="4"/>
+            <circle cx="32" cy="34" r="6"/>
+            <path d="M32 14 V22 M26 16 H38"/>
+        </svg>
+        <span class="nav-text">Withdraw</span>
+    </a>
+
+    <a href="settings.html" class="nav-item" id="settingsNav">
+        <svg class="nav-svg" viewBox="0 0 64 64" fill="none" stroke="#A7F3CE" stroke-width="3">
+            <circle cx="32" cy="32" r="8"/>
+            <path d="M32 10 V18 M32 46 V54 
+                     M10 32 H18 M46 32 H54 
+                     M18 18 L22 22 M42 42 L46 46 
+                     M18 46 L22 42 M42 22 L46 18"/>
+        </svg>
+        <span class="nav-text">Settings</span>
+    </a>
+</div>
+
+<script>
+const netlifyDomain = "https://flexitasks.netlify.app";
+
+const username = localStorage.getItem("loggedInUser");
+
+if (!username) {
+    alert("Please login first");
+    location.href = "login.html";
+}
+
+const userData = JSON.parse(localStorage.getItem("user_" + username) || "{}");
+
+document.getElementById("userName").textContent = username || "User";
+
+const mainBalance = Number(userData.balance || 0);
+const refBalance = Number(userData.refBalance || 0);
+const totalEarnings = mainBalance + refBalance;
+
+document.getElementById("totalEarnings").textContent = "₦" + totalEarnings.toLocaleString();
+document.getElementById("refBalance").textContent = "₦" + refBalance.toLocaleString();
+document.getElementById("activityBalance").textContent = "₦" + mainBalance.toLocaleString();
+
+const storedRefCode = (userData.referralCode || "").toString().trim();
+const referralCode = storedRefCode.length ? storedRefCode : username;
+
+const inviteHref = `${netlifyDomain}/?ref=${encodeURIComponent(referralCode)}`;
+
+const inviteAnchor = document.getElementById("inviteAnchor");
+inviteAnchor.href = inviteHref;
+inviteAnchor.textContent = inviteHref;  // UPDATED (show full link)
+
+
+// LOAD TRANSACTIONS
+const txKey = "transactions_" + username;
+let tx = JSON.parse(localStorage.getItem(txKey) || "[]");
+
+const txList = document.getElementById("transactionsList");
+
+if (!tx || tx.length === 0) {
+    txList.innerHTML = `<div style="color:white;opacity:0.7;">No transactions yet.</div>`;
+} else {
+    tx.slice(0, 5).forEach(item => {
+        let row = document.createElement("div");
+        row.className = "transaction-item";
+        row.innerHTML = `
+            <span>${item.type}</span>
+            <span>+₦${item.amount}</span>
+        `;
+        txList.appendChild(row);
+    });
+}
+
+
+function copyLink() {
+    const textToCopy = inviteAnchor.href;
+    const copyBtn = document.getElementById("copyBtn");
+
+    navigator.clipboard.writeText(textToCopy)
+        .then(() => {
+            copyBtn.textContent = "✔️"; // UPDATED
+            setTimeout(() => {
+                copyBtn.textContent = "📋"; // RESET
+            }, 2000);
+        })
+        .catch(() => alert("Copy failed!"));
+}
+
+
+function logout() {
+    if (confirm("Logout?")) {
+        localStorage.removeItem("loggedInUser");
+        location.href = "login.html";
+    }
+}
+
+/* Admin button visibility */
+const userRole = localStorage.getItem("userRole");
+if (userRole !== "admin") {
+    document.getElementById("settingsNav").style.display = "none";
+}
+</script>
+
+</body>
+</html>

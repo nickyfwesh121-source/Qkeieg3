@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Withdrawals | Admin Panel</title>
+
+    <link rel="stylesheet" href="style.css">
+<div class="wrap">
+  <a href="dashboard.html" class="back">← Back</a>
+    <style>
+        body {
+            background: green;
+            font-family: Arial, sans-serif;
+        }
+        
+        .back{
+  display:inline-block;padding:10px 14px;
+  background:rgba(255,255,255,0.08);
+  border-radius:10px;color: green;
+  text-decoration:none;margin-bottom:14px
+}
+
+        .container {
+            width: 90%;
+            margin: auto;
+            padding-top: 20px;
+        }
+
+        h2 {
+            text-align: center;
+            margin-bottom: 15px;
+        }
+
+        .withdraw-box {
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 12px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.08);
+        }
+
+        .info {
+            margin-bottom: 8px;
+            line-height: 1.4;
+        }
+
+        .btn-row {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 10px;
+        }
+
+        .approve-btn, .decline-btn {
+            width: 48%;
+            padding: 10px;
+            border-radius: 8px;
+            border: none;
+            color: white;
+            cursor: pointer;
+            font-size: 15px;
+        }
+
+        .approve-btn {
+            background: #4CAF50;
+        }
+
+        .decline-btn {
+            background: #d9534f;
+        }
+
+        .empty {
+            text-align: center;
+            margin-top: 40px;
+            font-size: 18px;
+            color: #777;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Pending Withdrawals</h2>
+    <div id="withdrawList"></div>
+</div>
+
+<script>
+/* ===============================
+   LOAD ONLY PENDING WITHDRAWALS
+================================= */
+
+function loadWithdrawals() {
+    let list = document.getElementById("withdrawList");
+    let withdrawals = JSON.parse(localStorage.getItem("all_withdrawals") || "[]");
+
+    let pending = withdrawals.filter(w => w.status === "Pending");
+
+    list.innerHTML = "";
+
+    if (pending.length === 0) {
+        list.innerHTML = "<p class='empty'>No pending withdrawals.</p>";
+        return;
+    }
+
+    pending.forEach(w => {
+        list.innerHTML += `
+            <div class="withdraw-box">
+                <div class="info"><b>User:</b> ${w.username}</div>
+                <div class="info"><b>Amount:</b> ₦${w.amount}</div>
+                <div class="info"><b>Balance Type:</b> ${w.balanceType.toUpperCase()}</div>
+                <div class="info"><b>Bank:</b> ${w.bank}</div>
+                <div class="info"><b>Account Name:</b> ${w.accountName}</div>
+                <div class="info"><b>Account Number:</b> ${w.accountNumber}</div>
+                <div class="info"><b>Date:</b> ${w.date}</div>
+
+                <div class="btn-row">
+                    <button class="approve-btn" onclick="approveWithdrawal(${w.id})">Approve</button>
+                    <button class="decline-btn" onclick="declineWithdrawal(${w.id})">Decline</button>
+                </div>
+            </div>
+        `;
+    });
+}
+
+/* ===============================
+       APPROVE WITHDRAWAL
+================================= */
+
+function approveWithdrawal(id) {
+    let withdrawals = JSON.parse(localStorage.getItem("all_withdrawals") || "[]");
+
+    let index = withdrawals.findIndex(w => w.id === id);
+    if (index === -1) return;
+
+    let w = withdrawals[index];
+
+    // ✅ Update global record to "Completed"
+    withdrawals[index].status = "Completed";
+    localStorage.setItem("all_withdrawals", JSON.stringify(withdrawals));
+
+    // ✅ Update USER withdrawal history (withdrawals_username)
+    let userWithdrawals = JSON.parse(localStorage.getItem("withdrawals_" + w.username) || "[]");
+
+    let userIndex = userWithdrawals.findIndex(tx => tx.id === id);
+
+    if (userIndex !== -1) {
+        userWithdrawals[userIndex].status = "Completed";
+        localStorage.setItem("withdrawals_" + w.username, JSON.stringify(userWithdrawals));
+    }
+
+    alert("Withdrawal Approved!");
+    loadWithdrawals();
+}
+
+/* ===============================
+       DECLINE + REFUND
+================================= */
+
+function declineWithdrawal(id) {
+    let withdrawals = JSON.parse(localStorage.getItem("all_withdrawals") || "[]");
+
+    let index = withdrawals.findIndex(w => w.id === id);
+    if (index === -1) return;
+
+    let w = withdrawals[index];
+
+    // ✅ Refund user
+    let user = JSON.parse(localStorage.getItem("user_" + w.username));
+    if (user) {
+        if (w.balanceType === "main") {
+            user.balance += w.amount;
+        } else {
+            user.refBalance += w.amount;
+        }
+        localStorage.setItem("user_" + w.username, JSON.stringify(user));
+    }
+
+    // ✅ Update global list to "Failed"
+    withdrawals[index].status = "Failed";
+    localStorage.setItem("all_withdrawals", JSON.stringify(withdrawals));
+
+    // ✅ Update USER withdrawal history (withdrawals_username)
+    let userWithdrawals = JSON.parse(localStorage.getItem("withdrawals_" + w.username) || "[]");
+
+    let userIndex = userWithdrawals.findIndex(tx => tx.id === id);
+
+    if (userIndex !== -1) {
+        userWithdrawals[userIndex].status = "Failed";
+        localStorage.setItem("withdrawals_" + w.username, JSON.stringify(userWithdrawals));
+    }
+
+    alert("Withdrawal Declined & User Refunded!");
+    loadWithdrawals();
+}
+
+/* INIT */
+loadWithdrawals();
+</script>
+
+</body>
+</html>

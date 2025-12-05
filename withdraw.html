@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Withdraw | flexitasks</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+    .msg-box {
+    position: fixed;
+    top: 15px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #222;
+    color: #fff;
+    padding: 12px 18px;
+    border-radius: 6px;
+    font-size: 15px;
+    z-index: 9999;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+    animation: fadeIn 0.3s ease;
+}
+
+.msg-box.success {
+    background: #28a745;
+}
+
+.msg-box.error {
+    background: #d9534f;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translate(-50%, -20px); }
+    to { opacity: 1; transform: translate(-50%, 0); }
+}
+        .back-btn {
+            display: inline-block;
+            margin: 15px;
+            padding: 10px 18px;
+            background: #0fa227;
+            color: white;
+            border-radius: 12px;
+            font-size: 16px;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .green-card {
+            width: 90%;
+            margin: 0 auto;
+            background: rgba(15, 162, 39, 0.10);
+            padding: 20px;
+            border-radius: 15px;
+            margin-top: 20px;
+        }
+
+        #balanceType {
+            width: 100%;
+            padding: 12px;
+            border-radius: 10px;
+            border: 1px solid #ccc;
+            margin-bottom: 10px;
+            font-size: 16px;
+        }
+
+        .switch-container {
+            display: flex;
+            align-items: center;
+            margin: 15px 0;
+        }
+
+        .switch-label {
+            margin-right: 10px;
+            font-weight: bold;
+        }
+
+        .switch {
+            position: relative;
+            width: 55px;
+            height: 28px;
+            background: #ccc;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: .25s;
+        }
+
+        .switch-circle {
+            position: absolute;
+            top: 3px;
+            left: 3px;
+            width: 22px;
+            height: 22px;
+            background: white;
+            border-radius: 50%;
+            transition: .25s;
+        }
+
+        .switch.active {
+            background: #4CAF50;
+        }
+
+        .switch.active .switch-circle {
+            transform: translateX(27px);
+        }
+
+        .recent-box {
+            width: 85%;
+            margin: 30px auto;
+            padding: 20px;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .recent-box h3 {
+            text-align: center;
+            margin-bottom: 20px;
+            font-size: 20px;
+            color: #333;
+        }
+
+        .transaction-item {
+            padding: 15px;
+            border-bottom: 1px solid #e0e0e0;
+            margin-bottom: 10px;
+            transition: background 0.2s;
+        }
+
+        .transaction-item:hover {
+            background: #f9f9f9;
+        }
+
+        .transaction-item:last-child {
+            border: none;
+        }
+
+        .transaction-amount {
+            font-size: 22px;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .transaction-type {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 8px;
+        }
+
+        .transaction-status {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 15px;
+            font-size: 13px;
+            font-weight: 600;
+            margin: 5px 0;
+        }
+
+        .status-pending { background: #fff3cd; color: #856404; }
+        .status-completed { background: #d4edda; color: #155724; }
+        .status-failed { background: #f8d7da; color: #721c24; }
+
+        .transaction-date {
+            font-size: 12px;
+            color: #999;
+            display: block;
+            margin-top: 8px;
+        }
+
+        .floating-btn {
+            position: fixed;
+            bottom: 25px;
+            right: 20px;
+            background: #0fa227;
+            color: white;
+            padding: 15px 18px;
+            border-radius: 50%;
+            font-size: 22px;
+            font-weight: bold;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+            cursor: pointer;
+            z-index: 999;
+            transition: .2s;
+        }
+
+        .floating-btn:hover {
+            background: #0c8e20;
+            transform: scale(1.1);
+        }
+    </style>
+
+</head>
+<body>
+
+<a href="dashboard.html" class="back-btn">← Back</a>
+
+<div class="dash-container">
+    <h2>Withdraw</h2>
+
+    <div id="adminPortalSwitch" style="display:none;">
+        <div class="switch-container">
+            <span class="switch-label">Withdrawal Portal:</span>
+            <div id="portalSwitch" class="switch" onclick="togglePortal()">
+                <div class="switch-circle"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="green-card">
+        <p style="text-align:center; font-size:16px; margin-top:10px;">
+            Enter your withdrawal details.
+        </p>
+
+        <div style="width:90%; margin:auto; margin-top:20px;">
+
+            <label>Choose Balance</label>
+            <select id="balanceType">
+                <option value="main">Activity Balance (Min ₦250)</option>
+                <option value="referral">Referral Balance (Min ₦1,000)</option>
+            </select>
+
+            <label>Amount</label>
+            <input type="number" id="withdrawAmount" class="input">
+
+            <label>Bank Name</label>
+            <input type="text" id="withdrawBank" class="input">
+
+            <label>Account Name</label>
+            <input type="text" id="withdrawAccountName" class="input">
+
+            <label>Account Number</label>
+            <input type="text" id="withdrawAccountNumber" class="input">
+
+            <button class="btn" style="margin-top:15px;" onclick="submitWithdrawal()">
+                Submit Request
+            </button>
+
+        </div>
+    </div>
+
+    <div class="recent-box">
+        <h3 style="text-align:center;">Recent Transactions</h3>
+        <div id="recentTransactions"></div>
+    </div>
+</div>
+
+<div class="floating-btn" onclick="window.location.href='withdrawals.html'">+</div>
+<script src="withdraw.js"></script>
+
+<script>
+window.onload = function() {
+    let role = localStorage.getItem("userRole");
+
+    if (role === "admin") {
+        document.getElementById("adminPortalSwitch").style.display = "block";
+    } else {
+        document.querySelector(".floating-btn").style.display = "none";
+    }
+
+    let portalStatus = localStorage.getItem("withdrawPortal") || "off";
+    let portalSwitch = document.getElementById("portalSwitch");
+
+    if (portalStatus === "on") {
+        portalSwitch.classList.add("active");
+    } else {
+        portalSwitch.classList.remove("active");
+    }
+
+    loadTransactions();
+};
+
+function loadTransactions() {
+    const loggedUser = localStorage.getItem("loggedInUser");
+    const userTransactions = JSON.parse(localStorage.getItem("withdrawals_" + loggedUser) || "[]");
+
+    let box = document.getElementById("recentTransactions");
+    box.innerHTML = "";
+
+    if (userTransactions.length === 0) {
+        box.innerHTML = "<p style='text-align:center; color:#999;'>No transactions yet.</p>";
+        return;
+    }
+
+    userTransactions.forEach(tx => {
+        const statusClass = 'status-' + tx.status.toLowerCase();
+        
+        box.innerHTML += `
+            <div class="transaction-item">
+                <div class="transaction-amount">₦${tx.amount}</div>
+                <div class="transaction-type">${tx.balanceType.toUpperCase()}</div>
+                <div>Status: <span class="transaction-status ${statusClass}">${tx.status}</span></div>
+                <span class="transaction-date">${tx.date}</span>
+            </div>
+        `;
+    });
+}
+
+function togglePortal() {
+    const el = document.getElementById("portalSwitch");
+    el.classList.toggle("active");
+
+    let status = el.classList.contains("active") ? "on" : "off";
+    localStorage.setItem("withdrawPortal", status);
+}
+</script>
+
+</body>
+</html>

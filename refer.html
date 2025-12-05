@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Refer & Earn | flexitasks</title>
+
+    <style>
+        body {
+            background: #0b7a1c;
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+        }
+
+        /* Back Button */
+        .back-btn {
+            position: fixed;
+            top: 15px;
+            left: 15px;
+            font-size: 18px;
+            background: green;
+            padding: 8px 14px;
+            border-radius: 10px;
+            text-decoration: none;
+            color: black;
+            font-weight: bold;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+            z-index: 1000;
+        }
+
+        h2 {
+            text-align: center;
+            margin-top: 70px;
+            color: white;
+            font-size: 26px;
+        }
+
+        /* 🔥 ONE MAIN TRANSPARENT CARD */
+        .main-card {
+            width: 80%;
+            margin: 20px auto;
+            padding: 20px;
+            background: rgba(15, 162, 39, 0.55);
+            border-radius: 25px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.25);
+        }
+
+        /* Referral Balance */
+        .balance-box {
+            width: 90%;
+            margin: 20px auto;
+            padding: 35px 20px;
+            border-radius: 20px;
+            text-align: center;
+            color: white;
+            background: rgba(0, 0, 0, 0.20);
+            font-size: 28px;
+            font-weight: bold;
+        }
+
+        .balance-label {
+            font-size: 22px;
+            opacity: 0.9;
+        }
+
+        /* Section Title */
+        h3 {
+            color: white;
+            margin-top: 25px;
+        }
+
+        .section-box {
+            width: 90%;
+            margin: 15px auto;
+            padding: 15px;
+            background: rgba(0, 0, 0, 0.18);
+            border-radius: 12px;
+            text-align: center;
+            color: white;
+        }
+
+        /* Copy Button */
+        .copy-btn {
+            margin-top: 12px;
+            background: black;
+            color: white;
+            padding: 12px 18px;
+            border: none;
+            border-radius: 12px;
+            font-size: 14px;
+            transition: 0.2s ease-in-out;
+        }
+
+        /* Referral List Item */
+        .ref-item {
+            padding: 12px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+            text-align: left;
+            color: white;
+        }
+    </style>
+</head>
+
+<body>
+
+    <a href="dashboard.html" class="back-btn">⬅ Back</a>
+
+    <h2>Refer & Earn</h2>
+
+    <!-- 🔥 MAIN CARD -->
+    <div class="main-card">
+
+        <!-- Balance -->
+        <div class="balance-box">
+            <div class="balance-label">Referral Balance</div>
+            ₦<span id="refBalance">0</span>
+        </div>
+
+        <p style="text-align:center; color:white;">
+            Invite friends and earn <strong>₦50</strong> per signup.
+        </p>
+
+        <!-- Referral Code Section -->
+        <div class="section-box">
+            <h3>Your Referral Code</h3>
+            <p id="refCode" style="font-size: 24px; font-weight: bold;"></p>
+
+            <h3>Your Referral Link</h3>
+            <p id="refLink" style="font-size: 14px; word-break: break-all;"></p>
+
+            <button class="copy-btn" id="copyBtn" onclick="copyLink()">Copy Referral Link</button>
+        </div>
+
+        <!-- Referral List Section -->
+        <div class="section-box">
+            <h3>Your Referrals</h3>
+            <p><strong>Total Referred:</strong> <span id="refCount">0</span></p>
+
+            <div id="refList" style="margin-top:10px; min-height:20px;">
+                Loading...
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        const username = localStorage.getItem("loggedInUser");
+
+        if (!username) {
+            alert("You must log in first.");
+            window.location.href = "login.html";
+        }
+
+        const userData = JSON.parse(localStorage.getItem("user_" + username) || "{}");
+
+        document.getElementById("refBalance").innerText =
+            userData.refBalance ? userData.refBalance : 0;
+
+        const referralCode = userData.referralCode || username;
+        document.getElementById("refCode").innerText = referralCode;
+
+        const referralLink = `https://flexitasks.netlify.app/?ref=${referralCode}`;
+        document.getElementById("refLink").innerText = referralLink;
+
+        function copyLink() {
+            navigator.clipboard.writeText(referralLink);
+
+            const btn = document.getElementById("copyBtn");
+            btn.textContent = "Copied ✔️";
+        }
+
+        function loadReferrals() {
+            const refListBox = document.getElementById("refList");
+            let referred = [];
+
+            for (let i = 0; i < localStorage.length; i++) {
+                let key = localStorage.key(i);
+
+                if (key.startsWith("user_")) {
+                    let user = JSON.parse(localStorage.getItem(key));
+                    if (user.referredBy === referralCode) {
+                        referred.push(user);
+                    }
+                }
+            }
+
+            document.getElementById("refCount").innerText = referred.length;
+
+            if (referred.length === 0) {
+                refListBox.innerHTML = "<p>No referrals yet.</p>";
+            } else {
+                let html = "";
+                referred.forEach(u => {
+                    html += `
+                        <div class="ref-item">
+                            <strong>${u.username}</strong><br>
+                            <small>${u.email}</small>
+                        </div>
+                    `;
+                });
+                refListBox.innerHTML = html;
+            }
+        }
+
+        loadReferrals();
+    </script>
+
+</body>
+</html>

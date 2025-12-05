@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Register | flexitasks</title>
+  <style>
+    /* === YOUR ORIGINAL STYLE (kept as requested) === */
+    body { min-height: 100vh; background: linear-gradient(135deg,#11998e 0%,#38ef7d 100%); padding:20px 0; display:block; }
+    .page-wrapper { width:92%; display:flex; flex-direction:column; align-items:center; }
+    .message-box { width:100%; padding:12px; border-radius:8px; margin-bottom:15px; font-size:15px; font-weight:600; text-align:center; display:none; }
+    .success-box{ background:#d4f4d2; color:#146c2e; }
+    .error-box{ background:#ffd7d7; color:#b10000; }
+
+    .auth-container{ width:90%; max-width:400px; background:white; padding:40px 30px; border-radius:20px; box-shadow:0 10px 40px rgba(0,0,0,0.2); margin:20px auto; }
+    .logo-section{ text-align:center; margin-bottom:20px; }
+    .logo-section img{ width:80px; height:80px; margin-bottom:10px; }
+
+    .auth-container h2{ text-align:center; margin-bottom:10px; color:#333; font-size:28px; }
+    .auth-subtitle{ text-align:center; color:#666; font-size:14px; margin-bottom:30px; }
+
+    .form-group{ margin-bottom:20px; position:relative; }
+    .form-group label{ display:block; font-size:14px; color:#333; font-weight:600; margin-bottom:8px; }
+    .form-group input{ width:100%; padding:14px; padding-right:45px; border:2px solid #e0e0e0; border-radius:10px; font-size:15px; transition:all .3s; box-sizing:border-box; }
+    .form-group input:focus{ border-color:#28a745; outline:none; box-shadow:0 0 0 3px rgba(40,167,69,.1); }
+
+    .toggle-btn{ position:absolute; right:12px; top:42px; cursor:pointer; font-size:18px; user-select:none; }
+    .btn-primary{ width:100%; padding:15px; background:linear-gradient(135deg,#28a745 0%,#20c997 100%); color:white; border:none; border-radius:10px; font-size:16px; font-weight:600; cursor:pointer; transition:all .3s; margin-top:10px; }
+    .btn-primary:hover{ transform:translateY(-2px); box-shadow:0 5px 20px rgba(40,167,69,.4); }
+
+    .auth-link{ text-align:center; margin-top:25px; color:#666; font-size:14px; }
+    .password-strength{ height:4px; background:#e0e0e0; border-radius:2px; margin-top:8px; overflow:hidden; }
+    .password-strength-bar{ height:100%; width:0%; transition:all .3s; }
+    .weak{ background:#dc3545; width:33%; } .medium{ background:#ffc107; width:66%; } .strong{ background:#28a745; width:100%; }
+
+    /* small helper for messages margin on small screens */
+    @media (max-width:420px){ .auth-container{ padding:26px 18px; } }
+  </style>
+</head>
+<body>
+  <div class="page-wrapper">
+    <div class="auth-container">
+      <div class="logo-section"><img src="logo.png" alt="Flexijobs Logo" /></div>
+
+      <div id="successMessage" class="message-box success-box"></div>
+      <div id="errorMessage" class="message-box error-box"></div>
+
+      <h2>Create Account</h2>
+      <p class="auth-subtitle">Join thousands earning with flexijobs</p>
+
+      <div class="form-group">
+        <label>Username</label>
+        <input type="text" id="username" placeholder="Choose a username" />
+      </div>
+
+      <div class="form-group">
+        <label>Email</label>
+        <input type="email" id="email" placeholder="Enter your email" />
+      </div>
+
+      <div class="form-group">
+        <label>Referral Code <span style="color: #999;">(Optional)</span></label>
+        <input type="text" id="referral" placeholder="Enter referral code if you have one" />
+        <small>💡 Use a referral code to help a friend get a bonus</small>
+      </div>
+
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" id="password" placeholder="Create a strong password" oninput="checkPasswordStrength()" />
+        <span class="toggle-btn" onclick="togglePassword('password', this)">👁️</span>
+        <div class="password-strength"><div id="strengthBar" class="password-strength-bar"></div></div>
+      </div>
+
+      <div class="form-group">
+        <label>Confirm Password</label>
+        <input type="password" id="confirmPassword" placeholder="Re-enter your password" />
+        <span class="toggle-btn" onclick="togglePassword('confirmPassword', this)">👁️</span>
+      </div>
+
+      <button class="btn-primary" id="registerBtn">Create Account</button>
+
+      <p class="auth-link">Already have an account? <a href="login.html">Login</a></p>
+    </div>
+  </div>
+
+  <!-- ============ Firebase + Registration Logic ============ -->
+  <script type="module">
+    /* ---------- Firebase imports (modular) ---------- */
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/9.22.2/firebase-app.js";
+    import { getAnalytics } from "https://www.gstatic.com/firebasejs/9.22.2/firebase-analytics.js";
+    import {
+      getAuth,
+      createUserWithEmailAndPassword,
+      updateProfile,
+      fetchSignInMethodsForEmail
+    } from "https://www.gstatic.com/firebasejs/9.22.2/firebase-auth.js";
+    import {
+      getFirestore,
+      collection,
+      query,
+      where,
+      getDocs,
+      setDoc,
+      doc,
+      serverTimestamp,
+      getDoc,
+      updateDoc
+    } from "https://www.gstatic.com/firebasejs/9.22.2/firebase-firestore.js";
+
+    /* ---------- Your Firebase config (already provided) ---------- */
+    const firebaseConfig = {
+      apiKey: "AIzaSyA7ZSsMLQpnyEqWHVe_DEdMzou9Ye8zkhY",
+      authDomain: "cashearn-b75a5.firebaseapp.com",
+      projectId: "cashearn-b75a5",
+      storageBucket: "cashearn-b75a5.firebasestorage.app",
+      messagingSenderId: "685109472342",
+      appId: "1:685109472342:web:06d5ff235660c6c34c5ff7",
+      measurementId: "G-RZS9W79ZTS"
+    };
+
+    /* ---------- Initialize Firebase ---------- */
+    const app = initializeApp(firebaseConfig);
+    // analytics may throw in some environments (e.g., GH Pages without origin match). Wrap it.
+    try { getAnalytics(app); } catch(e) { console.warn("Analytics init failed:", e); }
+
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    /* ---------- UI helper: show message ---------- */
+    function showMessage(type, text) {
+      const s = document.getElementById("successMessage");
+      const e = document.getElementById("errorMessage");
+      s.style.display = "none";
+      e.style.display = "none";
+      if (type === "success") {
+        s.innerText = text;
+        s.style.display = "block";
+        setTimeout(() => s.style.display = "none", 4000);
+      } else {
+        e.innerText = text;
+        e.style.display = "block";
+        setTimeout(() => e.style.display = "none", 4000);
+      }
+    }
+
+    /* ---------- Password toggle & strength ---------- */
+    function togglePassword(id, el) {
+      const input = document.getElementById(id);
+      if (input.type === "password") { input.type = "text"; el.textContent = "🙈"; }
+      else { input.type = "password"; el.textContent = "👁️"; }
+    }
+    window.togglePassword = togglePassword;
+
+    function checkPasswordStrength() {
+      const pass = document.getElementById("password").value;
+      const bar = document.getElementById("strengthBar");
+      bar.className = "password-strength-bar";
+      bar.style.width = "0%";
+      if (!pass) return;
+      if (pass.length < 8) bar.classList.add("weak");
+      else if (pass.length < 10) bar.classList.add("medium");
+      else bar.classList.add("strong");
+    }
+    window.checkPasswordStrength = checkPasswordStrength;
+
+    /* ---------- Referral autofill ---------- */
+    document.addEventListener("DOMContentLoaded", () => {
+      const ref = new URLSearchParams(window.location.search).get("ref");
+      if (ref) document.getElementById("referral").value = ref;
+    });
+
+    /* ---------- Helpers: referral code & deviceId ---------- */
+    function generateReferralCode(username) {
+      const rand = Math.floor(100000 + Math.random() * 900000);
+      return "TW-" + (username.slice(0,3) || "USR").toUpperCase() + "-" + rand;
+    }
+
+    function getOrCreateDeviceId() {
+      let deviceId = localStorage.getItem("deviceId");
+      if (deviceId) return deviceId;
+      try {
+        deviceId = (crypto && crypto.randomUUID) ? crypto.randomUUID() : ('dev-' + Date.now() + '-' + Math.floor(Math.random()*1e6));
+      } catch (e) {
+        deviceId = 'dev-' + Date.now() + '-' + Math.floor(Math.random()*1e6);
+      }
+      localStorage.setItem("deviceId", deviceId);
+      return deviceId;
+    }
+
+    /* ---------- Main registration function ---------- */
+    async function registerUser() {
+      const usernameInput = document.getElementById("username");
+      const emailInput = document.getElementById("email");
+      const passwordInput = document.getElementById("password");
+      const confirmInput = document.getElementById("confirmPassword");
+      const referralInput = document.getElementById("referral");
+
+      const username = (usernameInput.value || "").trim().toLowerCase();
+      const email = (emailInput.value || "").trim();
+      const password = (passwordInput.value || "").trim();
+      const confirm = (confirmInput.value || "").trim();
+      const referredBy = (referralInput.value || "").trim() || null;
+
+      // validation
+      if (!username || !email || !password || !confirm) return showMessage("error","All fields are required.");
+      const unameRegex = /^[a-z0-9_]{3,20}$/;
+      if (!unameRegex.test(username)) return showMessage("error","Username must be 3-20 chars and contain only lowercase letters, numbers or underscore (_).");
+      if (password.length < 8) return showMessage("error","Password must be at least 8 characters.");
+      if (password !== confirm) return showMessage("error","Passwords do not match.");
+
+      // quick local check for any leftover local accounts
+      if (localStorage.getItem("user_"+username)) {
+        return showMessage("error","Username already taken (found in local storage). Please choose another or clear local data.");
+      }
+
+      // device lock (check Firestore if available)
+      const deviceId = getOrCreateDeviceId();
+      try {
+        const deviceDocRef = doc(db, "deviceOwners", deviceId);
+        const deviceSnap = await getDoc(deviceDocRef);
+        if (deviceSnap.exists()) {
+          const owner = deviceSnap.data().owner;
+          if (owner && owner !== username) {
+            return showMessage("error","This device is already registered to: " + owner + ". Only one account is allowed per device.");
+          }
+        }
+      } catch (err) {
+        console.warn("Device owner check failed:", err);
+        // continue if check fails
+      }
+
+      // username uniqueness in Firestore
+      try {
+        const usersRef = collection(db, "users");
+        const q = query(usersRef, where("username","==", username));
+        const snapshot = await getDocs(q);
+        if (!snapshot.empty) return showMessage("error","Username already taken. Please choose another.");
+      } catch (err) {
+        console.error("Username check failed:", err);
+        return showMessage("error","Could not verify username uniqueness. Try again.");
+      }
+
+      // email friendly check
+      try {
+        const methods = await fetchSignInMethodsForEmail(auth, email);
+        if (Array.isArray(methods) && methods.length > 0) return showMessage("error","Email already in use — try logging in or recover password.");
+      } catch (err) {
+        console.warn("Email check (non-fatal) failed:", err);
+      }
+
+      // create Firebase Auth user
+      let cred;
+      try {
+        cred = await createUserWithEmailAndPassword(auth, email, password);
+      } catch (error) {
+        console.error("Auth createUser failed:", error);
+        let msg = "Registration failed.";
+        if (error.code === "auth/email-already-in-use") msg = "Email already in use — try logging in or recover password.";
+        else if (error.code === "auth/invalid-email") msg = "Invalid email address.";
+        else if (error.code === "auth/weak-password") msg = "Password is too weak.";
+        return showMessage("error", msg);
+      }
+
+      const uid = cred.user.uid;
+
+      // set display name (best-effort)
+      try { await updateProfile(cred.user, { displayName: username }); } catch (upErr) { console.warn("updateProfile failed:", upErr); }
+
+      // build Firestore user record
+      const userRecord = {
+        uid,
+        username,
+        email,
+        balance: 0,
+        refBalance: 0,
+        referralCode: generateReferralCode(username),
+        referredBy: referredBy || null,
+        createdAt: serverTimestamp()
+      };
+
+      // store in Firestore (users collection)
+      try {
+        await setDoc(doc(db, "users", uid), userRecord);
+      } catch (err) {
+        console.error("setDoc user failed:", err);
+        // optionally you might delete the auth user here, but we keep it simple
+        return showMessage("error","Failed to save user profile. Contact support.");
+      }
+
+      // record device owner (prevents multiple accounts on same device)
+      try {
+        await setDoc(doc(db, "deviceOwners", deviceId), {
+          owner: username,
+          uid,
+          createdAt: serverTimestamp()
+        });
+        localStorage.setItem("deviceOwner", username);
+      } catch (err) {
+        console.warn("storing deviceOwner failed:", err);
+      }
+
+      // referral bonus: find referring user by code or username and increment
+      if (referredBy) {
+        try {
+          const usersRef = collection(db, "users");
+          let q1 = query(usersRef, where("referralCode", "==", referredBy));
+          let q2 = query(usersRef, where("username", "==", referredBy));
+          let found = null;
+          const snap1 = await getDocs(q1);
+          if (!snap1.empty) found = snap1.docs[0];
+          else { const snap2 = await getDocs(q2); if (!snap2.empty) found = snap2.docs[0]; }
+
+          if (found) {
+            const refDocRef = doc(db, "users", found.id);
+            const current = found.data().refBalance || 0;
+            await updateDoc(refDocRef, { refBalance: current + 50 });
+          } else {
+            console.warn("Referral code/user not found:", referredBy);
+          }
+        } catch (err) {
+          console.warn("Referral update failed:", err);
+        }
+      }
+
+      // success
+      showMessage("success","Registration successful — redirecting...");
+      setTimeout(()=> { window.location.href = "login.html"; }, 1100);
+    }
+
+    // wire up button & enter key
+    document.getElementById("registerBtn").addEventListener("click", registerUser);
+    document.getElementById("confirmPassword").addEventListener("keypress", (e)=> { if (e.key === "Enter") registerUser(); });
+
+    // expose for debugging
+    window.registerUser = registerUser;
+  </script>
+</body>
+</html>
